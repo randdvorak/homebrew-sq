@@ -4,7 +4,6 @@ class Sq < Formula
   desc "Search Spotlight in plain English with an on-device fine-tuned model"
   homepage "https://github.com/randdvorak/homebrew-sq"
   url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.1/sq-0.1.1-arm64-macos.tar.gz"
-  version "0.1.1"
   sha256 "2bce4f8f337cda2c165de67cdf23d09748c9cda5a630d5cf0c96e63a19552fea"
   license "MIT"
 
