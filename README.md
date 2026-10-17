@@ -1,0 +1,78 @@
+# sq: Spotlight search in plain English
+
+`sq` turns an English request into a Spotlight query with a small fine-tuned language model, checks the query, runs it against your Mac's Spotlight index, and prints the files it finds. It's a single command-line tool: the model runs inside it on the GPU (llama.cpp with Metal). It needs no server, and nothing leaves your Mac apart from a one-time model download.
+
+```
+$ sq "Keynote decks with pitch in the name"
+/Users/you/Documents/Q3 pitch.key
+
+$ sq -n "photos taken in California last year"
+kMDItemContentTypeTree == "public.image" && kMDItemContentCreationDate >= $time.this_year(-1) && kMDItemContentCreationDate < $time.this_year && kMDItemStateOrProvince == "*California*"cd
+```
+
+## Install
+
+Requires Apple silicon and macOS 14 or later.
+
+```
+brew install randdvorak/sq/sq
+sq --download-model          # optional; the first search downloads it otherwise
+sq --setup-permissions       # answer macOS's privacy prompts once
+```
+
+The model (about 1 GB, checksum-verified) is stored in `~/Library/Application Support/sq/`.
+
+Or download `sq-<version>-arm64-macos.tar.gz` from the [releases](https://github.com/randdvorak/homebrew-sq/releases) page, unpack it and put `sq` on your PATH. A browser download is quarantined, so macOS asks you to confirm the first run.
+
+## Usage
+
+```
+sq [options] "english request"
+  -n, --query-only     print the query only, don't search
+  -q, --show-query     print the query to stderr before the results
+  --json               results as JSON: query, forced, count, results[path, name, contentType, modified, size]
+  --limit N            at most N results
+  --in DIR             search only inside DIR (repeatable)
+  --query Q            run a Spotlight query you wrote yourself (checked, no model)
+  --grammar            always generate under the grammar
+  --model PATH         use another model file
+  --download-model     fetch the model now and exit
+  --setup-permissions  ask for access to protected folders and disks, check Full Disk Access
+  --version, -h
+```
+
+Exit codes: `0` ok (with or without results, like mdfind), `1` no valid query, `2` setup or usage error.
+
+Paths go to stdout, one per line, so they pipe: `sq "PDFs from the IRS website" | xargs open`.
+
+## How it works
+
+1. The model writes a Spotlight query for your request.
+2. A checker verifies it: syntax, attribute names and value types, and file-type identifiers. Spotlight's own parser must accept it too. Names are matched through the index (`kMDItemDisplayName`), never with `kMDItemFSName`, because that makes Spotlight crawl the disk.
+3. If the check fails, the model tries again under a grammar that only allows valid queries. That result is marked `grammar-forced, please check`.
+4. The query runs through Spotlight's MDQuery API, and the matching paths are printed.
+
+On 667 held-out test requests, 97% of the queries were equivalent to the reference query. A request takes about 0.4 s with the model loaded; one command, including loading the model, takes under a second.
+
+## Privacy permissions
+
+macOS hides Spotlight results from folders and disks a program hasn't been allowed to read, so `sq` asks for access itself:
+
+- `sq --setup-permissions` runs once on your first interactive search. It triggers macOS's prompts for Desktop, Documents, Downloads, iCloud Drive and external or network disks, and prints what's allowed.
+- **Full Disk Access** (Mail, Messages, Safari data) can't be requested with a prompt. `sq` checks for it, opens System Settings > Privacy & Security > Full Disk Access, and shows the `sq` binary in Finder so you can add it.
+- Prompts and grants belong to `sq` itself. Set `SQ_OWN_PERMISSIONS=0` to use your terminal app's permissions instead.
+- This build is ad-hoc signed, so macOS treats each new version as a new program and asks again after an upgrade.
+
+## Settings
+
+| | |
+|---|---|
+| `$SQ_HOME` | data folder (default `~/Library/Application Support/sq/`) |
+| `$SQ_MODEL` / `--model` | use a different GGUF model |
+| `$SQ_MODEL_URL`, `$SQ_MODEL_SHA256` | download the model from somewhere else (`https://` or `file://`) |
+
+## Licence
+
+sq is © 2026 Rand Dvorak, MIT licensed (see `LICENSE`). It includes llama.cpp/ggml (MIT). The model is a fine-tuned Qwen2.5-Coder-1.5B-Instruct (Apache 2.0). See `THIRD_PARTY_NOTICES.md` and `licenses/`.
+
+This repository distributes compiled releases and the Homebrew formula.
