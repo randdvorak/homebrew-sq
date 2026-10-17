@@ -30,9 +30,12 @@ Or download `sq-<version>-arm64-macos.tar.gz` from the [releases](https://github
 sq [options] "english request"
   -n, --query-only     print the query only, don't search
   -q, --show-query     print the query to stderr before the results
-  --json               results as JSON: query, forced, count, results[path, name, contentType, modified, size]
+  --json               results as JSON: query, forced, count, results[path, name, contentType, modified, size],
+                       photos[id, filename, mediaType, created, modified, width, height]
   --limit N            at most N results
   --in DIR             search only inside DIR (repeatable)
+  --no-photos          don't search the Photos library
+  --export DIR         copy matching photos/videos out of the Photos library into DIR and print their paths
   --query Q            run a Spotlight query you wrote yourself (checked, no model)
   --grammar            always generate under the grammar
   --model PATH         use another model file
@@ -51,6 +54,7 @@ Paths go to stdout, one per line, so they pipe: `sq "PDFs from the IRS website" 
 2. A checker verifies it: syntax, attribute names and value types, and file-type identifiers. Spotlight's own parser must accept it too. Names are matched through the index (`kMDItemDisplayName`), never with `kMDItemFSName`, because that makes Spotlight crawl the disk.
 3. If the check fails, the model tries again under a grammar that only allows valid queries. That result is marked `grammar-forced, please check`.
 4. The query runs through Spotlight's MDQuery API, and the matching paths are printed.
+5. Spotlight doesn't index the files inside the Photos library. So for photo and video requests, `sq` also searches the library with PhotoKit, using the same dates, sizes, durations and names. Matches print as `photos:<filename>` after the files. Use `--export DIR` to get real files (iCloud originals are downloaded). A query with clauses PhotoKit can't check, such as text content or GPS, skips the library and says so.
 
 On 667 held-out test requests, 97% of the queries were equivalent to the reference query. A request takes about 0.4 s with the model loaded; one command, including loading the model, takes under a second.
 
@@ -59,6 +63,7 @@ On 667 held-out test requests, 97% of the queries were equivalent to the referen
 macOS hides Spotlight results from folders and disks a program hasn't been allowed to read, so `sq` asks for access itself:
 
 - `sq --setup-permissions` runs once on your first interactive search. It triggers macOS's prompts for Desktop, Documents, Downloads, iCloud Drive and external or network disks, and prints what's allowed.
+- **Photos**: the first photo search, or `--setup-permissions`, asks for Photos access. To turn it on later: System Settings > Privacy & Security > Photos > sq.
 - **Full Disk Access** (Mail, Messages, Safari data) can't be requested with a prompt. `sq` checks for it, opens System Settings > Privacy & Security > Full Disk Access, and shows the `sq` binary in Finder so you can add it.
 - Prompts and grants belong to `sq` itself. Set `SQ_OWN_PERMISSIONS=0` to use your terminal app's permissions instead.
 - This build is ad-hoc signed, so macOS treats each new version as a new program and asks again after an upgrade.
