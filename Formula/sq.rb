@@ -3,8 +3,8 @@
 class Sq < Formula
   desc "Search Spotlight in plain English with an on-device fine-tuned model"
   homepage "https://github.com/randdvorak/homebrew-sq"
-  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.2/sq-0.1.2-arm64-macos.tar.gz"
-  sha256 "e1b48502189c5947cfeb0ef09f11dd35901d099c454dab16dc5517f55c1e3c18"
+  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.3/sq-0.1.3-arm64-macos.tar.gz"
+  sha256 "e696b2a8dda1d4190fce727e7786552b4c4cf532b2be9b86e19508ae0ec82672"
   license "MIT"
 
   depends_on arch: :arm64
@@ -24,7 +24,9 @@ class Sq < Formula
       macOS hides Spotlight results from folders and disks sq hasn't been allowed to read.
       Run `sq --setup-permissions` once to answer the privacy prompts (Documents, Downloads,
       iCloud Drive, Photos, Music/TV libraries, external and network disks) and to check
-      Full Disk Access. Photo and video searches also look in your Photos library. With this
+      Full Disk Access. Photo and video searches also look in your Photos library, and mail
+      searches ask Mail (macOS asks once to let sq control Mail; Mail is launched if it
+      isn't running). With this
       build's ad-hoc signature, macOS asks again after each upgrade.
     EOS
   end
