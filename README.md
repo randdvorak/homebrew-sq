@@ -36,6 +36,7 @@ sq [options] "english request"
   --limit N            at most N results
   --in DIR             search only inside DIR (repeatable)
   --no-photos          don't search the Photos library
+  --no-photos-content  match Photos by filename and metadata only, not by what's in the pictures
   --no-mail            don't ask Mail for messages
   --export DIR         copy matching photos/videos out of the Photos library into DIR and print their paths
   --query Q            run a Spotlight query you wrote yourself (checked, no model)
@@ -50,14 +51,34 @@ Exit codes: `0` ok (with or without results, like mdfind), `1` no valid query, `
 
 Paths go to stdout, one per line, so they pipe: `sq "PDFs from the IRS website" | xargs open`.
 
+## Searching what's in your photos
+
+Photo and video requests also search your Photos library. Ask for what's in the picture, and `sq` uses Photos' own search, which knows scenes and objects, text in pictures, people and places:
+
+```
+sq "photos of cats"
+sq "photos with a receipt"
+sq "videos of dogs from last year"
+```
+
+Matches print as `photos:<filename>`. Add `--export DIR` to copy them out as files, or `--json` for their ids and dates.
+
+- The first such search asks whether `sq` may control Photos, and Photos opens if it isn't running.
+- Results are close to what Photos' search box shows, but not identical. Photos' search also matches the start of longer words, so "cat" can find a photo of a page reading "Catalina". For words of four letters or fewer, `sq` checks each match with Apple's Vision framework and drops those. A few borderline matches can remain.
+- Each word is searched on its own, and the results are combined with any dates, sizes or types in the request.
+- Phrase requests as "photos of …" or "photos with …". The model doesn't always recognise other phrasings as being about picture contents: "pictures of my car" is read as the camera make, for example.
+- `--no-photos-content` matches photos by filename and metadata only.
+
+Mail is searched by date, sender, subject and recipient, not by message text. Asking Mail for message bodies makes it unresponsive, so a request about message text skips Mail and prints a note.
+
 ## How it works
 
 1. The model writes a Spotlight query for your request.
 2. A checker verifies it: syntax, attribute names and value types, and file-type identifiers. Spotlight's own parser must accept it too. Names are matched through the index (`kMDItemDisplayName`), never with `kMDItemFSName`, because that makes Spotlight crawl the disk.
 3. If the check fails, the model tries again under a grammar that only allows valid queries. That result is marked `grammar-forced, please check`.
 4. The query runs through Spotlight's MDQuery API, and the matching paths are printed.
-5. Spotlight doesn't index the files inside the Photos library. So for photo and video requests, `sq` also searches the library with PhotoKit, using the same dates, sizes, durations and names. Matches print as `photos:<filename>` after the files. Use `--export DIR` to get real files (iCloud originals are downloaded). A query with clauses PhotoKit can't check, such as text content or GPS, skips the library and says so.
-6. Mail also keeps its messages out of Spotlight's file index. So for mail requests, `sq` asks Mail itself, through AppleScript, for messages by date received, subject, sender, recipient or text. Each match prints as a line of three tab-separated fields: a `message://` link that opens the message in Mail, the sender, and the subject (`cut -f1 | xargs open`). Mail is started if it isn't running.
+5. Spotlight doesn't index the files inside the Photos library. So for photo and video requests, `sq` also searches the library with PhotoKit, using the same dates, sizes, durations and names. Matches print as `photos:<filename>` after the files. Use `--export DIR` to get real files (iCloud originals are downloaded). Words for what's in a picture ("photos of cats", "photos with a receipt") go to Photos' own search, which knows scenes, objects, text in pictures, people and places; the first such search asks whether `sq` may control Photos. Short words also match longer ones in Photos' search ("cat" finds "Catalina"), so for words of four letters or fewer `sq` checks each match with Apple's Vision framework and drops pictures where the word only appears inside a longer word. `--no-photos-content` turns this off. A query with clauses Photos can't check, such as GPS, skips the library and says so.
+6. Mail also keeps its messages out of Spotlight's file index. So for mail requests, `sq` asks Mail itself, through AppleScript, for messages by date received, subject, sender or recipient. It doesn't search message text, because asking Mail for message bodies makes Mail unresponsive; a request about message text skips Mail with a note. Each match prints as a line of three tab-separated fields: a `message://` link that opens the message in Mail, the sender, and the subject (`cut -f1 | xargs open`). Mail is started if it isn't running.
 
 On 667 held-out test requests, 97% of the queries were equivalent to the reference query. A request takes about 0.4 s with the model loaded; one command, including loading the model, takes under a second.
 
@@ -67,8 +88,8 @@ macOS hides Spotlight results from folders and disks a program hasn't been allow
 
 - `sq --setup-permissions` runs once on your first interactive search. It triggers macOS's prompts for Desktop, Documents, Downloads, iCloud Drive and external or network disks, and prints what's allowed.
 - **Photos**: the first photo search, or `--setup-permissions`, asks for Photos access. To turn it on later: System Settings > Privacy & Security > Photos > sq.
-- **Mail**: the first mail search asks whether `sq` may control Mail. To turn it on later: System Settings > Privacy & Security > Automation > sq > Mail.
-- **Full Disk Access** (Mail, Messages, Safari data) can't be requested with a prompt. `sq` checks for it, opens System Settings > Privacy & Security > Full Disk Access, and shows the `sq` binary in Finder so you can add it.
+- **Mail** and **Photos' search**: the first mail search, and the first search for what's in your photos, ask whether `sq` may control Mail or Photos. To turn it on later: System Settings > Privacy & Security > Automation > sq.
+- **Full Disk Access** (Messages, Safari data) can't be requested with a prompt. `sq` checks for it, opens System Settings > Privacy & Security > Full Disk Access, and shows the `sq` binary in Finder so you can add it.
 - Prompts and grants belong to `sq` itself. Set `SQ_OWN_PERMISSIONS=0` to use your terminal app's permissions instead.
 - This build is ad-hoc signed, so macOS treats each new version as a new program and asks again after an upgrade.
 
