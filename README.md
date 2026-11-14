@@ -20,7 +20,7 @@ sq --download-model          # optional; the first search downloads it otherwise
 sq --setup-permissions       # answer macOS's privacy prompts once
 ```
 
-The model (about 1 GB, checksum-verified) is stored in `~/Library/Application Support/sq/`.
+The model (about 1 GB, checksum-verified) is stored in `~/Library/Application Support/sq/`. When an upgrade comes with a new model, the first search after it downloads the new one.
 
 Or download `sq-<version>-arm64-macos.tar.gz` from the [releases](https://github.com/randdvorak/homebrew-sq/releases) page, unpack it and put `sq` on your PATH. A browser download is quarantined, so macOS asks you to confirm the first run.
 
@@ -66,7 +66,8 @@ Matches print as `photos:<filename>`. Add `--export DIR` to copy them out as fil
 - The first such search asks whether `sq` may control Photos, and Photos opens if it isn't running.
 - Results are close to what Photos' search box shows, but not identical. Photos' search also matches the start of longer words, so "cat" can find a photo of a page reading "Catalina". For words of four letters or fewer, `sq` checks each match with Apple's Vision framework and drops those. A few borderline matches can remain.
 - Each word is searched on its own, and the results are combined with any dates, sizes or types in the request.
-- Phrase requests as "photos of …" or "photos with …". The model doesn't always recognise other phrasings as being about picture contents: "pictures of my car" is read as the camera make, for example.
+- Since 0.1.5 the model is trained on picture-content requests ("photos of my car", "pictures of cars", "videos of the dog from last summer"), so these reliably search what's in the picture. "Photos taken with my Canon" still means the camera make, which Photos can't check, so that one skips the library with a note.
+- Right after Photos opens, its search can answer before the library has loaded. `sq` then repeats the search until two answers agree, so the first search after launch takes a few seconds longer.
 - `--no-photos-content` matches photos by filename and metadata only.
 
 Mail is searched by date, sender, subject and recipient, not by message text. Asking Mail for message bodies makes it unresponsive, so a request about message text skips Mail and prints a note.

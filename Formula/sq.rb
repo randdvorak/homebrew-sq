@@ -3,8 +3,8 @@
 class Sq < Formula
   desc "Search Spotlight in plain English with an on-device fine-tuned model"
   homepage "https://github.com/randdvorak/homebrew-sq"
-  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.4/sq-0.1.4-arm64-macos.tar.gz"
-  sha256 "9e939855e132e147617b0bb380fceca5f9fd32744c0b3e3f03e0a447836fc3d4"
+  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.5/sq-0.1.5-arm64-macos.tar.gz"
+  sha256 "ed27e6eb12b26e3c7735279690443aa5308fd434db9915b8a79e513c7a092b71"
   license "MIT"
 
   depends_on arch: :arm64
@@ -17,7 +17,8 @@ class Sq < Formula
 
   def caveats
     <<~EOS
-      The first search downloads the model (about 1 GB, checksum-verified) to
+      The first search (and the first after an upgrade that changes the model) downloads
+      the model (about 1 GB, checksum-verified) to
         ~/Library/Application Support/sq/
       or run `sq --download-model` now.
 
