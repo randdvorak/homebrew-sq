@@ -1,23 +1,27 @@
 # Third-party notices
 
-## llama.cpp / ggml (built into the sq binary)
+## MLX (built into the sq binary)
 
-sq statically links llama.cpp and ggml, release b11429 (llama.cpp 0.6.0, ggml 0.26.0,
-commit d812350), built from source with Metal and Accelerate enabled.
+sq builds and includes MLX and MLX Swift (ml-explore/mlx-swift 0.33.0, MLX 0.32.0), Apple's
+machine-learning framework for Apple silicon. It runs the model on the GPU through Metal.
 
-MIT License. Copyright (c) 2023-2026 The ggml authors.
-Full text: `licenses/llama.cpp-MIT.txt`.
+MIT License. Copyright (c) 2023 ml-explore.
+Full text: `licenses/mlx-swift-MIT.txt`.
+
+MLX includes third-party software with its own licences (PocketFFT, metal-cpp, gguf-tools,
+nlohmann json). Their licence texts are in `licenses/mlx-swift-ACKNOWLEDGMENTS.md`.
+MLX Swift depends on swift-numerics (Apple), licensed under the Apache License, Version 2.0
+(`licenses/Apache-2.0.txt`).
 
 ## Qwen2.5-Coder-1.5B-Instruct (the model, downloaded separately)
 
-The model sq downloads (`spotlight-1.5b-q4_k_m.gguf`) is a modified version of
-Qwen2.5-Coder-1.5B-Instruct by the Qwen team, Alibaba Cloud
-(https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct), licensed under the Apache License,
-Version 2.0. Full text: `licenses/Apache-2.0.txt`.
+The model sq downloads (`model-q4q6.tar`) is a modified version of Qwen2.5-Coder-1.5B-Instruct
+by the Qwen team, Alibaba Cloud (https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct),
+licensed under the Apache License, Version 2.0. Full text: `licenses/Apache-2.0.txt`.
 
 Modifications (by Rand Dvorak, 2026): fine-tuned with LoRA (rank 16) on a synthetic dataset of English requests paired
-with macOS Spotlight queries, merged into the base weights, converted to GGUF and quantized to
-Q4_K_M. The training data was generated from templates and a list of public Spotlight attribute
+with macOS Spotlight queries, merged into the base weights, and quantized to mixed 4/6-bit for MLX.
+The training data was generated from templates and a list of public Spotlight attribute
 names and type identifiers; it contains no personal files or file names.
 
 Note: only the 1.5B (and 7B) Qwen2.5-Coder models are Apache-2.0. The 3B model has a different

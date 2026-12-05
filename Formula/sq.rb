@@ -3,22 +3,23 @@
 class Sq < Formula
   desc "Search Spotlight in plain English with an on-device fine-tuned model"
   homepage "https://github.com/randdvorak/homebrew-sq"
-  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.5/sq-0.1.5-arm64-macos.tar.gz"
-  sha256 "ed27e6eb12b26e3c7735279690443aa5308fd434db9915b8a79e513c7a092b71"
+  url "https://github.com/randdvorak/homebrew-sq/releases/download/v0.1.6/sq-0.1.6-arm64-macos.tar.gz"
+  sha256 "c47757432ab654d5c313e736e466470615634d4f021dda071bdd5cc7af30b342"
   license "MIT"
 
   depends_on arch: :arm64
   depends_on macos: :sonoma
 
   def install
-    bin.install "sq"
+    libexec.install "sq", "mlx.metallib"
+    bin.install_symlink libexec/"sq"
     doc.install "README.md", "THIRD_PARTY_NOTICES.md", "licenses"
   end
 
   def caveats
     <<~EOS
       The first search (and the first after an upgrade that changes the model) downloads
-      the model (about 1 GB, checksum-verified) to
+      the model (about 900 MB, checksum-verified) to
         ~/Library/Application Support/sq/
       or run `sq --download-model` now.
 

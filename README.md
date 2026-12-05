@@ -1,6 +1,6 @@
 # sq: Spotlight search in plain English
 
-`sq` turns an English request into a Spotlight query with a small fine-tuned language model, checks the query, runs it against your Mac's Spotlight index, and prints the files it finds. It's a single command-line tool: the model runs inside it on the GPU (llama.cpp with Metal). It needs no server, and nothing leaves your Mac apart from a one-time model download.
+`sq` turns an English request into a Spotlight query with a small fine-tuned language model, checks the query, runs it against your Mac's Spotlight index, and prints the files it finds. It's a single command-line tool: the model runs inside it on the GPU (MLX, through Metal). It needs no server, and nothing leaves your Mac apart from a one-time model download.
 
 ```
 $ sq "Keynote decks with pitch in the name"
@@ -20,9 +20,9 @@ sq --download-model          # optional; the first search downloads it otherwise
 sq --setup-permissions       # answer macOS's privacy prompts once
 ```
 
-The model (about 1 GB, checksum-verified) is stored in `~/Library/Application Support/sq/`. When an upgrade comes with a new model, the first search after it downloads the new one.
+The model (about 900 MB, checksum-verified) is stored in `~/Library/Application Support/sq/`. When an upgrade comes with a new model, the first search after it downloads the new one.
 
-Or download `sq-<version>-arm64-macos.tar.gz` from the [releases](https://github.com/randdvorak/homebrew-sq/releases) page, unpack it and put `sq` on your PATH. A browser download is quarantined, so macOS asks you to confirm the first run.
+Or download `sq-<version>-arm64-macos.tar.gz` from the [releases](https://github.com/randdvorak/homebrew-sq/releases) page, unpack it, and symlink `sq` onto your PATH (keep `mlx.metallib` beside `sq`). A browser download is quarantined, so macOS asks you to confirm the first run.
 
 ## Usage
 
@@ -41,7 +41,7 @@ sq [options] "english request"
   --export DIR         copy matching photos/videos out of the Photos library into DIR and print their paths
   --query Q            run a Spotlight query you wrote yourself (checked, no model)
   --grammar            always generate under the grammar
-  --model PATH         use another model file
+  --model PATH         use another model folder
   --download-model     fetch the model now and exit
   --setup-permissions  ask for access to protected folders and disks, check Full Disk Access
   --version, -h
@@ -99,11 +99,11 @@ macOS hides Spotlight results from folders and disks a program hasn't been allow
 | | |
 |---|---|
 | `$SQ_HOME` | data folder (default `~/Library/Application Support/sq/`) |
-| `$SQ_MODEL` / `--model` | use a different GGUF model |
+| `$SQ_MODEL` / `--model` | use a different model folder |
 | `$SQ_MODEL_URL`, `$SQ_MODEL_SHA256` | download the model from somewhere else (`https://` or `file://`) |
 
 ## Licence
 
-sq is © 2026 Rand Dvorak, MIT licensed (see `LICENSE`). It includes llama.cpp/ggml (MIT). The model is a fine-tuned Qwen2.5-Coder-1.5B-Instruct (Apache 2.0). See `THIRD_PARTY_NOTICES.md` and `licenses/`.
+sq is © 2026 Rand Dvorak, MIT licensed (see `LICENSE`). It includes MLX (MIT). The model is a fine-tuned Qwen2.5-Coder-1.5B-Instruct (Apache 2.0). See `THIRD_PARTY_NOTICES.md` and `licenses/`.
 
 This repository distributes compiled releases and the Homebrew formula.
